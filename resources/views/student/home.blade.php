@@ -18,52 +18,7 @@
             </div>
         </div><!-- End Welcome Section -->
 
-        <!-- Continue Learning Section -->
-        @if ($lastEnrollment)
-            <section class="section">
-                <div class="container">
-                    <div class="section-header" data-aos="fade-up">
-                        <h2>Continue Where You Left Off</h2>
-                    </div>
-
-                    <div class="continue-learning-card" data-aos="fade-up" data-aos-delay="100">
-                        <div class="row g-0">
-                            <div class="col-md-4">
-                                <div class="card-image">
-                                    <img src="{{ asset('general/img/education/' . $lastEnrollment->course->thumbnail) }}"
-                                        alt="{{ $lastEnrollment->course->title }}" class="img-fluid">
-                                </div>
-                            </div>
-                            <div class="col-md-8">
-                                <div class="card-body">
-                                    <h3>{{ $lastEnrollment->course->title }}</h3>
-                                    <p class="course-meta">
-                                        <i class="bi bi-book"></i>
-                                        Topic {{ $lastEnrollment->lastTopic->order }}:
-                                        {{ $lastEnrollment->lastTopic->title }}<br>
-
-                                    </p>
-                                    <div class="progress-bar-custom">
-                                        <div class="progress-fill"
-                                            style="width: {{ $lastEnrollment->progress_percentage }}%;">
-                                        </div>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span style="color: #666;">{{ $lastEnrollment->progress_percentage }}%
-                                            Complete</span>
-                                        <span
-                                            style="color: #999; font-size: 0.9rem;">{{ $lastEnrollment->course->modules->count() }}
-                                            of {{ $lastEnrollment->course->modules->count() }} modules completed</span>
-                                    </div>
-                                    <a href="{{ route('student.topic', ['topic' => $lastEnrollment->lastTopic->id]) }}"
-                                        class="btn-continue">Continue Learning</a>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-            </section><!-- End Continue Learning Section -->
-        @endif
+       
         <!-- My Enrolled Courses Section -->
         <section class="section light-background">
             <div class="container">

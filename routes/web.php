@@ -7,7 +7,9 @@ use App\Http\Controllers\GeneralController;
 use App\Http\Controllers\Instructor\InstructorController;
 use App\Http\Controllers\Student\StudentController;
 use App\Http\Controllers\Visitor\VisitorController;
+use App\Models\Student;
 use Illuminate\Support\Facades\Route;
+use League\CommonMark\Extension\SmartPunct\DashParser;
 use Livewire\Volt\Volt;
 
 
@@ -15,8 +17,6 @@ Route::get('/', [GeneralController::class, 'index'])->name('home');
 
 Route::get('/about', [GeneralController::class, 'about'])->name('about');
 Route::get('/contact', [GeneralController::class, 'contact'])->name('contact');
-Route::post('/contact/send', [ContactController::class, 'send'])->name('contact.send');
-
 Route::get('/courses', [GeneralController::class, 'courses'])->name('courses');
 Route::get('/courses/visitor', [GeneralController::class, 'coursesVisitor'])->name('courses-visitor');
 Route::get('/course-details/{course}', [GeneralController::class, 'courseDetails'])->name('course-details');
@@ -38,11 +38,13 @@ require __DIR__ . '/auth.php';
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('/users', [DashboardController::class, 'users'])->name('admin.users');
-    Route::get('/student/{student}', [DashboardController::class, 'student'])->name('admin.student');
-    Route::get('/instructor/{instructor}', [DashboardController::class, 'instructor'])->name('admin.instructor');
     Route::get('/courses', [DashboardController::class, 'courses'])->name('admin.courses');
     Route::get('/enrollments', [DashboardController::class, 'enrollments'])->name('admin.enrollments');
     Route::delete('courses/{course}', [DashboardController::class, 'destroyCourse'])->name('admin.courses.destroy');
+    Route::get('/admin/instructors/{id}', [DashboardController::class, 'showInstructor'])
+        ->name('admin.instructor');
+    Route::get('/admin/students/{id}', [DashboardController::class, 'showStudent'])
+        ->name('admin.student');
 });
 
 
@@ -73,8 +75,8 @@ Route::prefix('student')->middleware('auth')->group(function () {
     Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])
         ->name('checkout.success');
 
-    Route::get('/checkout/cancel', [CheckoutController::class, 'cancel'])
-        ->name('checkout.cancel');
+    Route::delete('/student/cart/{cartItem}', [StudentController::class, 'remove'])
+        ->name('student.cart.remove');
 });
 
 Route::prefix('instructor')->middleware('auth')->name('instructor.')->group(function () {

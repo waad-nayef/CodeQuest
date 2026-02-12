@@ -11,7 +11,7 @@
                        <a href="{{ route('instructor.home') }}" class="active">Home</a>
                    </li>
                    <li>
-                       <a href="{{ route('instructor.generate-course') }}">Generate Course</a>
+                       <a href="{{ route('instructor.edit-course') }}">Generate Course</a>
                    </li>
                </ul>
                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>

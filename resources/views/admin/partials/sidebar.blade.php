@@ -35,19 +35,6 @@
                                 <p>All Courses</p>
                             </a>
                         </li>
-
-                        <li class="nav-item">
-                            <a href="{{ route('admin.enrollments') }}" class="nav-link">
-                                <i class="nav-icon fa-solid fa-clipboard-list"></i>
-                                <p>Enrollments</p>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="enrollments.html" class="nav-link">
-                                <i class="nav-icon fa-solid fa-right-from-bracket"></i>
-                                <p>Logout</p>
-                            </a>
-                        </li>
                     </ul>
                     <!--end::Sidebar Menu-->
                 </nav>

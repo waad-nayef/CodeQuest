@@ -54,34 +54,36 @@ class DashboardController extends Controller
             ->get();
         return view('admin.courses', compact('courses'));
     }
-    public function badges()
-    {
-        return view('admin.badges');
-    }
-    public function badgeEdit()
-    {
-        return view('admin.badge-edit');
-    }
-    public function badgeDetails()
-    {
-        return view('admin.badge-details');
-    }
     public function enrollments()
     {
         $enrollments = Enrollment::with(['user', 'course'])->get();
         return view('admin.enrollments', compact('enrollments'));
     }
-    public function publish(Course $course)
-    {
-        $course->update([
-            'status' => 'published',
-        ]);
 
-        return back()->with('success', 'Course published.');
-    }
     public function destroyCourse(Course $course)
     {
         $course->delete();
         return redirect()->route('admin.courses');
+    }
+    public function showInstructor($id)
+    {
+        $instructor = User::where('role', 'instructor')->findOrFail($id);
+
+        $courses = Course::where('instructor_id', $id)
+            ->withCount('enrollments')
+            ->get();
+
+        return view('admin.instructor', compact('instructor', 'courses'));
+    }
+
+    public function showStudent($id)
+    {
+        $student = User::where('role', 'student')->findOrFail($id);
+
+        $enrollments = Enrollment::with('course')
+            ->where('user_id', $student->id)
+            ->get();
+
+        return view('admin.student', compact('student', 'enrollments'));
     }
 }

@@ -16,7 +16,7 @@ class CheckoutController extends Controller
             ->where('user_id', Auth::id())
             ->get();
 
-        $subtotal = $cartItems->sum(fn ($item) => $item->course->price ?? 0);
+        $subtotal = $cartItems->sum(fn($item) => $item->course->price ?? 0);
         $tax = 0;
         $total = $subtotal + $tax;
 
@@ -40,14 +40,13 @@ class CheckoutController extends Controller
                 ->with('error', 'Your cart is empty');
         }
 
-        $total = $cartItems->sum(fn ($item) => $item->course->price ?? 0);
+        $total = $cartItems->sum(fn($item) => $item->course->price ?? 0);
 
         $order = Order::create([
             'user_id' => Auth::id(),
             'total_amount' => $total,
             'status' => 'pending',
         ]);
-
         $token = Http::asForm()
             ->withBasicAuth(
                 config('services.paypal.client_id'),
@@ -69,7 +68,7 @@ class CheckoutController extends Controller
                 ]],
                 'application_context' => [
                     'return_url' => route('checkout.success', $order->id),
-                    'cancel_url' => route('checkout.cancel'),
+                    'cancel_url' => route('checkout'),
                 ],
             ])
             ->json();

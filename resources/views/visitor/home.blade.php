@@ -221,7 +221,7 @@
                                             are clear and the exercises really help reinforce concepts."
                                         </p>
                                         <div class="critic-info d-flex align-items-center gap-3">
-                                            <img src="{{ asset('general/img/person/person-f-1.png') }}" alt="Reviewer"
+                                            <img src="{{ asset('general/img/person/person-f-1.jpg') }}" alt="Reviewer"
                                                 class="rounded-circle" width="48" height="48">
                                             <div>
                                                 <div class="critic-name">Sara Ahmed</div>
@@ -247,7 +247,7 @@
                                             Code Quest. The instructor guidance and exercises were excellent."
                                         </p>
                                         <div class="critic-info d-flex align-items-center gap-3">
-                                            <img src="{{ asset('general/img/person/person-m-3.webp') }}" alt="Reviewer"
+                                            <img src="{{ asset('general/img/person/person-m-3.jpg') }}" alt="Reviewer"
                                                 class="rounded-circle" width="48" height="48">
                                             <div>
                                                 <div class="critic-name">Omar Khaled</div>
@@ -273,7 +273,7 @@
                                             feedback make you feel like you are actually improving every day."
                                         </p>
                                         <div class="critic-info d-flex align-items-center gap-3">
-                                            <img src="{{ asset('general/img/person/person-f-2.png') }}" alt="Reviewer"
+                                            <img src="{{ asset('general/img/person/person-f-2.jpg') }}" alt="Reviewer"
                                                 class="rounded-circle" width="48" height="48">
                                             <div>
                                                 <div class="critic-name">Lina Samir</div>

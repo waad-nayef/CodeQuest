@@ -44,35 +44,37 @@
                         </thead>
                         <tbody>
                             @forelse ($enrollments as $index => $enrollment)
-                                <tr class="align-middle">
-                                    <td>{{ $index + 1 }}.</td>
-                                    <td>{{ $enrollment->user->name }}</td>
-                                    <td>{{ $enrollment->course->title }}</td>
-                                    <td>
-                                        <span class="badge text-bg-success">
-                                            {{ $enrollment->completion_rate }}%
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <div class="progress progress-xs">
-                                            <div class="progress-bar text-bg-success"
-                                                 style="width: {{ $enrollment->completion_rate }}%">
+                                @if($enrollment->user && $enrollment->course)
+                                    <tr class="align-middle">
+                                        <td>{{ $index + 1 }}.</td>
+                                        <td>{{ $enrollment->user->name }}</td>
+                                        <td>{{ $enrollment->course->title }}</td>
+                                        <td>
+                                            <span class="badge text-bg-success">
+                                                {{ $enrollment->completion_rate }}%
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="progress progress-xs">
+                                                <div class="progress-bar text-bg-success"
+                                                     style="width: {{ $enrollment->completion_rate }}%">
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
-                                    <td>{{ $enrollment->modules_completed }}</td>
-                                    <td>{{ $enrollment->projects_completed }}</td>
-                                    <td>{{ $enrollment->created_at->format('jS M Y') }}</td>
-                                    <td>
-                                        <span class="badge rounded-pill text-bg-danger"
-                                            onclick="confirmUnenroll(
-                                                '{{ $enrollment->user->name }}',
-                                                '{{ $enrollment->course->title }}'
-                                            )">
-                                            Unenroll
-                                        </span>
-                                    </td>
-                                </tr>
+                                        </td>
+                                        <td>{{ $enrollment->modules_completed }}</td>
+                                        <td>{{ $enrollment->projects_completed }}</td>
+                                        <td>{{ $enrollment->created_at->format('jS M Y') }}</td>
+                                        <td>
+                                            <span class="badge rounded-pill text-bg-danger"
+                                                onclick="confirmUnenroll(
+                                                    '{{ $enrollment->user->name }}',
+                                                    '{{ $enrollment->course->title }}'
+                                                )">
+                                                Unenroll
+                                            </span>
+                                        </td>
+                                    </tr>
+                                @endif
                             @empty
                                 <tr>
                                     <td colspan="9" class="text-center py-4">

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Instructor;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Module;
 use App\Models\Project;
 use App\Models\ProjectSubmission;
 use App\Models\Topic;
@@ -16,17 +18,14 @@ class InstructorController extends Controller
 {
     public function home()
     {
-        $user = \Illuminate\Support\Facades\Auth::user();
+        $user = Auth::user();
 
-        $courses = $user->courses()
+        $courses = Course::where('instructor_id', $user->id)
             ->with(['modules', 'enrollments'])
             ->orderBy('created_at', 'desc')
             ->get();
 
-        $publishedCourses = $courses->where('is_private', false);
-        $draftCourses = $courses->where('is_private', true);
-
-        return view('instructor.home', compact('user', 'courses', 'publishedCourses', 'draftCourses'));
+        return view('instructor.home', compact('user', 'courses'));
     }
 
     public function generateCourse()
@@ -38,15 +37,13 @@ class InstructorController extends Controller
     {
         $course = null;
         if ($request->has('id')) {
-            $course = Course::with(['modules.topics.tasks'])->find($request->id);
-
+            $course = Course::with(['modules.topics.tasks'])->findOrFail($request->id);
             if ($course && $course->instructor_id !== Auth::id()) {
-                abort(403);
+                return route('errors.404');
             }
         }
 
-        $categories = \App\Models\Category::all();
-
+        $categories = Category::all();
         return view('instructor.edit-course', compact('course', 'categories'));
     }
 
@@ -60,68 +57,37 @@ class InstructorController extends Controller
 
         $course = Course::with([
             'modules.topics',
-            'projects.submissions.user',
             'enrollments.user.student'
         ])
             ->findOrFail($id);
 
-        if ($course->instructor_id !== \Illuminate\Support\Facades\Auth::id()) {
-            abort(403);
+        if ($course->instructor_id !== Auth::id()) {
+            route("errors.404");
         }
 
         $leaderboard = $course->enrollments->map(function ($enrollment) {
             return $enrollment->user;
-        })->filter(function ($user) {
-            return $user && $user->student;
         })->sortByDesc(function ($user) {
             return $user->student->total_xp;
         })->values()->take(10);
 
-        $submissions = $course->projects->flatMap(function ($project) {
-            return $project->submissions->map(function ($submission) use ($project) {
-                $submission->project_title = $project->title;
-                return $submission;
-            });
-        })->sortByDesc('created_at');
-
-        return view('instructor.my-course-details', compact('course', 'leaderboard', 'submissions'));
+        return view('instructor.my-course-details', compact('course', 'leaderboard'));
     }
 
     public function profile()
     {
-        $user = \Illuminate\Support\Facades\Auth::user();
-
-        $courses = $user->courses()
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        $publishedCourses = $courses->where('is_private', false);
-        $pendingCourses = $courses->where('is_private', true);
-
-        $totalStudents = $courses->sum('enrollments_count');
-
-        $totalRating = 0;
-        $ratedCourses = 0;
-        foreach ($courses as $c) {
-            if ($c->reviews_avg_rating) {
-                $totalRating += $c->reviews_avg_rating;
-                $ratedCourses++;
-            }
-        }
-        $instructorRating = $ratedCourses > 0 ? $totalRating / $ratedCourses : 0;
-
-
-        return view('instructor.profile', compact('user', 'courses', 'publishedCourses', 'pendingCourses', 'totalStudents', 'instructorRating'));
+        $user = Auth::user();
+        return view('instructor.profile', compact('user'));
     }
 
     public function editProject(Request $request)
     {
         $project = null;
         if ($request->has('id')) {
-            $project = Project::with('course')->find($request->id);
+            $project = Project::with('course')->findOrFail($request->id);
 
-            if ($project && $project->course->instructor_id !== \Illuminate\Support\Facades\Auth::id()) {
-                abort(403);
+            if ($project && $project->course->instructor_id !== Auth::id()) {
+                return view('errors.404');
             }
         }
 
@@ -153,18 +119,18 @@ class InstructorController extends Controller
         ]);
 
         if ($request->topic_id) {
-            $topic = \App\Models\Topic::findOrFail($request->topic_id);
+            $topic = Topic::findOrFail($request->topic_id);
             $topic->update([
                 'title' => $request->title,
                 'content' => $request->content,
             ]);
         } else {
-            $topic = \App\Models\Topic::create([
+            $topic = Topic::create([
                 'module_id' => $request->module_id,
                 'title' => $request->title,
                 'content' => $request->content,
-                'xp_points' => 10,
-                'order' => \App\Models\Topic::where('module_id', $request->module_id)->max('order') + 1,
+                'xp_points' => 5,
+                'order' => Topic::where('module_id', $request->module_id)->max('order') + 1,
             ]);
         }
 
@@ -174,36 +140,23 @@ class InstructorController extends Controller
             ->with('success', 'Topic saved successfully!');
     }
 
-    public function previewProject()
-    {
-        return view('student.project');
-    }
-    public function previewTopic(Request $request)
-    {
-        $topic = null;
-        if ($request->has('id')) {
-            $topic = \App\Models\Topic::with(['questions.options'])->find($request->id);
-        }
-        return view('student.topic', compact('topic'));
-    }
-
     public function storeCourse(Request $request)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         if (!$user->instructor) {
-            abort(403, 'You are not registered as an instructor.');
+            return view('errors.404');
         }
 
         $request->validate([
-            'courseTitle' => 'required|min:10',
-            'short_description' => 'required|max:160',
+            'courseTitle' => 'required',
+            'short_description' => 'required',
             'full_description' => 'required',
             'category_id' => 'required|exists:categories,id',
             'difficulty' => 'required|in:beginner,intermediate,advanced',
             'pricing' => 'required|in:free,paid',
             'price' => 'nullable|numeric|min:0',
-            'courseThumbnail' => 'nullable|image|max:2048',
+            'courseThumbnail' => 'nullable|image',
         ]);
 
         $course = Course::create([
@@ -227,26 +180,26 @@ class InstructorController extends Controller
 
     public function updateCourse(Request $request, $id)
     {
-        $user = auth()->user();
+        $user = Auth::user();
 
         if (!$user || !$user->instructor) {
-            abort(403, 'You are not registered as an instructor.');
+            return view('errors.404');
         }
 
-       $course = Course::where('id', $id)
-    ->where('instructor_id', $user->id)
-    ->firstOrFail();
+        $course = Course::where('id', $id)
+            ->where('instructor_id', $user->id)
+            ->firstOrFail();
 
 
         $request->validate([
-            'courseTitle' => 'required|min:10',
-            'short_description' => 'required|max:160',
+            'courseTitle' => 'required',
+            'short_description' => 'required',
             'full_description' => 'required',
             'category_id' => 'required|exists:categories,id',
             'difficulty' => 'required|in:beginner,intermediate,advanced',
             'pricing' => 'required|in:free,paid',
             'price' => 'nullable|numeric|min:0',
-            'courseThumbnail' => 'nullable|image|max:2048',
+            'courseThumbnail' => 'nullable|image',
         ]);
 
         $course->update([
@@ -272,15 +225,15 @@ class InstructorController extends Controller
     {
         $request->validate([
             'course_id' => 'required|exists:courses,id',
-            'title' => 'required|string|max:255',
+            'title' => 'required|string',
             'description' => 'nullable|string',
         ]);
 
-        $module = new \App\Models\Module();
+        $module = new Module();
         $module->course_id = $request->course_id;
         $module->title = $request->title;
         $module->description = $request->description;
-        $module->order = \App\Models\Module::where('course_id', $request->course_id)->max('order') + 1;
+        $module->order = Module::where('course_id', $request->course_id)->max('order') + 1;
         $module->save();
 
         return redirect()->back()->with('success', 'Module added successfully');
@@ -289,11 +242,11 @@ class InstructorController extends Controller
     public function updateModule(Request $request, $id)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string',
             'description' => 'nullable|string',
         ]);
 
-        $module = \App\Models\Module::findOrFail($id);
+        $module = Module::findOrFail($id);
         $module->title = $request->title;
         $module->description = $request->description;
         $module->save();
@@ -303,7 +256,7 @@ class InstructorController extends Controller
 
     public function deleteModule($id)
     {
-        $module = \App\Models\Module::findOrFail($id);
+        $module = Module::findOrFail($id);
         $module->delete();
 
         return redirect()->back()->with('success', 'Module deleted successfully');
@@ -311,30 +264,19 @@ class InstructorController extends Controller
 
     public function deleteTopic($id)
     {
-        $topic = \App\Models\Topic::findOrFail($id);
+        $topic = Topic::findOrFail($id);
         $topic->delete();
 
         return redirect()->back()->with('success', 'Topic deleted successfully');
     }
 
-    public function saveSettings(Request $request, $id)
-    {
-        $course = \App\Models\Course::where('id', $id)->where('instructor_id', \Illuminate\Support\Facades\Auth::id())->firstOrFail();
-
-        $course->is_private = $request->has('is_private');
-        $course->invitation_url = $request->invitation_url;
-        $course->save();
-
-        return redirect()->back()->with('success', 'Settings updated successfully');
-    }
-
     public function updateProfile(Request $request)
     {
-        $user = \Illuminate\Support\Facades\Auth::user();
+        $user = Auth::user();
 
         $request->validate([
-            'name' => 'required|string|max:255',
-            'profile_picture' => 'nullable|image|max:5120',
+            'name' => 'required|string',
+            'profile_picture' => 'nullable|image',
         ]);
 
         $user->name = $request->name;
@@ -356,104 +298,6 @@ class InstructorController extends Controller
     }
 
 
-    public function approveProject(ProjectSubmission $submission)
-    {
-
-        if ($submission->status === 'approved') {
-            return back();
-        }
-
-        $submission->status = 'approved';
-        $submission->save();
-
-        $user = $submission->user;
-        $project = $submission->project;
-
-        $enrollment = Enrollment::where('user_id', $user->id)
-            ->where('course_id', $project->course_id)
-            ->first();
-
-        if (! $enrollment) {
-            return back();
-        }
-
-        if ($enrollment->last_project_id === $project->id) {
-            return back();
-        }
-
-        if ($user->student) {
-            $user->student->increment('total_xp', $project->xp_points ?? 0);
-        }
-
-        $enrollment->increment('completed_projects');
-        $enrollment->increment('xp_earned', $project->xp_points ?? 0);
-        $enrollment->last_project_id = $project->id;
-
-        $this->recalculateEnrollmentProgress($enrollment);
-
-        return back()->with('success', 'Project approved successfully.');
-    }
-
-
-    private function recalculateEnrollmentProgress($enrollment)
-    {
-        $course = $enrollment->course;
-
-        $totalTopics = $course->modules()
-            ->withCount('topics')
-            ->get()
-            ->sum('topics_count');
-
-        $totalProjects = $course->projects()->count();
-
-        $totalItems = $totalTopics + $totalProjects;
-
-        if ($totalItems === 0) {
-            $enrollment->progress_percentage = 0;
-            return;
-        }
-
-        $completedItems =
-            $enrollment->completed_topics +
-            $enrollment->completed_projects;
-
-        $percentage = round(($completedItems / $totalItems) * 100);
-
-        $enrollment->progress_percentage = min($percentage, 100);
-
-        if ($enrollment->progress_percentage === 100 && !$enrollment->is_completed) {
-            $enrollment->is_completed = true;
-            $enrollment->completed_at = now();
-        }
-
-        $enrollment->save();
-    }
-
-    public function submitForReview($id)
-    {
-        $course = Course::where('id', $id)
-            ->where('instructor_id', \Illuminate\Support\Facades\Auth::id())
-            ->with('modules.topics')
-            ->firstOrFail();
-
-        if ($course->modules->isEmpty()) {
-            return back()->withErrors(['curriculum' => 'You must add at least one module before submitting for review.']);
-        }
-
-        $hasTopics = $course->modules->some(function ($module) {
-            return $module->topics->isNotEmpty();
-        });
-
-        if (!$hasTopics) {
-            return back()->withErrors(['curriculum' => 'You must add at least one topic to a module before submitting for review.']);
-        }
-
-        $course->update(['status' => 'draft']);
-
-        return redirect()->route('instructor.home')
-            ->with('success', 'Course submitted for review! It will be published once approved by admin.');
-    }
-
     private function handleThumbnailUpload(Request $request)
     {
         if ($request->hasFile('courseThumbnail')) {
@@ -468,17 +312,17 @@ class InstructorController extends Controller
     public function saveProject(Request $request)
     {
         $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string',
             'description' => 'required|string',
             'course_id' => 'required_without:project_id|exists:courses,id',
             'project_id' => 'nullable|exists:projects,id',
             'difficulty' => 'required|in:beginner,intermediate,advanced',
             'estimated_hours' => 'nullable|integer|min:1',
-            'files.*' => 'nullable|file|max:10240', 
+            'files.*' => 'nullable|file',
         ]);
 
         if ($request->project_id) {
-            $project = \App\Models\Project::findOrFail($request->project_id);
+            $project = Project::findOrFail($request->project_id);
             $project->update([
                 'title' => $request->title,
                 'description' => $request->description,
@@ -486,23 +330,15 @@ class InstructorController extends Controller
                 'estimated_hours' => $request->estimated_hours,
             ]);
         } else {
-            $project = \App\Models\Project::create([
+            $project = Project::create([
                 'course_id' => $request->course_id,
                 'title' => $request->title,
                 'description' => $request->description,
                 'difficulty' => $request->difficulty,
                 'estimated_hours' => $request->estimated_hours,
                 'xp_points' => 50,
-                'order' => \App\Models\Project::where('course_id', $request->course_id)->max('order') + 1,
+                'order' => Project::where('course_id', $request->course_id)->max('order') + 1,
             ]);
-        }
-
-        if ($request->hasFile('files')) {
-            foreach ($request->file('files') as $file) {
-                $filename = time() . '_' . $file->getClientOriginalName();
-                $file->move(public_path('projects/resources'), $filename);
-
-            }
         }
 
         $courseId = $project->course_id;
@@ -511,182 +347,4 @@ class InstructorController extends Controller
             ->with('success', 'Project saved successfully!');
     }
 
-
-
-    public function generateCourseSubmit(Request $request)
-    {
-        $request->validate([
-            'course_data' => 'required|string',
-            'thumbnail' => 'nullable|image|max:2048',
-        ]);
-
-        try {
-            $course = $this->createCourseFromText($request->course_data, $request);
-
-            return redirect()->route('instructor.edit-course', ['id' => $course->id])
-                ->with('success', 'Course generated successfully!');
-        } catch (\Exception $e) {
-            return back()
-                ->withInput()
-                ->withErrors(['course_data' => 'Error parsing course data: ' . $e->getMessage()]);
-        }
-    }
-
-
-    private function createCourseFromText($text, $request)
-    {
-        $lines = explode("\n", $text);
-        $courseData = [
-            'title' => '',
-            'short_description' => '',
-            'full_description' => '',
-            'category_id' => 1,
-            'difficulty' => 'beginner',
-            'pricing' => 'free',
-            'price' => 0,
-        ];
-
-        $modules = [];
-        $projects = [];
-        $currentModuleIndex = -1;
-        $currentTopicIndex = -1;
-        $currentProjectIndex = -1;
-        $content = '';
-
-        foreach ($lines as $line) {
-            $line = trim($line);
-
-            if (empty($line)) continue;
-
-            if (str_starts_with($line, 'COURSE:')) {
-                $courseData['title'] = trim(substr($line, 7));
-            } elseif (str_starts_with($line, 'CATEGORY:')) {
-                $courseData['category_id'] = (int) trim(substr($line, 9));
-            } elseif (str_starts_with($line, 'DIFFICULTY:')) {
-                $courseData['difficulty'] = trim(substr($line, 11));
-            } elseif (str_starts_with($line, 'PRICING:')) {
-                $courseData['pricing'] = trim(substr($line, 8));
-            } elseif (str_starts_with($line, 'PRICE:')) {
-                $courseData['price'] = (float) trim(substr($line, 6));
-            } elseif (str_starts_with($line, 'SHORT:')) {
-                $courseData['short_description'] = trim(substr($line, 6));
-            } elseif (str_starts_with($line, 'DESCRIPTION:')) {
-                $courseData['full_description'] = trim(substr($line, 12));
-            } elseif (str_starts_with($line, 'MODULE:')) {
-                if ($currentTopicIndex >= 0 && $currentModuleIndex >= 0) {
-                    $modules[$currentModuleIndex]['topics'][$currentTopicIndex]['content'] = trim($content);
-                    $content = '';
-                }
-
-                $modules[] = [
-                    'title' => trim(substr($line, 7)),
-                    'description' => '',
-                    'topics' => []
-                ];
-                $currentModuleIndex = count($modules) - 1;
-                $currentTopicIndex = -1;
-            } elseif (str_starts_with($line, 'MODULE_DESC:')) {
-                if ($currentModuleIndex >= 0) {
-                    $modules[$currentModuleIndex]['description'] = trim(substr($line, 12));
-                }
-            } elseif (str_starts_with($line, 'TOPIC:')) {
-                if ($currentTopicIndex >= 0 && $currentModuleIndex >= 0) {
-                    $modules[$currentModuleIndex]['topics'][$currentTopicIndex]['content'] = trim($content);
-                    $content = '';
-                }
-
-                if ($currentModuleIndex >= 0) {
-                    $modules[$currentModuleIndex]['topics'][] = [
-                        'title' => trim(substr($line, 6)),
-                        'content' => ''
-                    ];
-                    $currentTopicIndex = count($modules[$currentModuleIndex]['topics']) - 1;
-                }
-            } elseif (str_starts_with($line, 'PROJECT:')) {
-                if ($currentTopicIndex >= 0 && $currentModuleIndex >= 0) {
-                    $modules[$currentModuleIndex]['topics'][$currentTopicIndex]['content'] = trim($content);
-                    $content = '';
-                }
-
-                if ($currentProjectIndex >= 0) {
-                    $projects[$currentProjectIndex]['description'] = trim($content);
-                    $content = '';
-                }
-
-                $projects[] = [
-                    'title' => trim(substr($line, 8)),
-                    'difficulty' => 'beginner',
-                    'estimated_hours' => 1,
-                    'description' => ''
-                ];
-                $currentProjectIndex = count($projects) - 1;
-                $currentTopicIndex = -1; 
-            } elseif (str_starts_with($line, 'HOURS:')) {
-                if ($currentProjectIndex >= 0) {
-                    $projects[$currentProjectIndex]['estimated_hours'] = (int) trim(substr($line, 6));
-                }
-            } else {
-                $content .= $line . "\n";
-            }
-        }
-
-        if ($currentTopicIndex >= 0 && $currentModuleIndex >= 0) {
-            $modules[$currentModuleIndex]['topics'][$currentTopicIndex]['content'] = trim($content);
-        } elseif ($currentProjectIndex >= 0) {
-            $projects[$currentProjectIndex]['description'] = trim($content);
-        }
-
-        if (empty($courseData['title'])) {
-            throw new \Exception('Course title is required');
-        }
-        if (empty($courseData['short_description'])) {
-            throw new \Exception('Short description is required');
-        }
-        if (empty($courseData['full_description'])) {
-            throw new \Exception('Full description is required');
-        }
-
-        $course = Course::create([
-            'instructor_id' => \Illuminate\Support\Facades\Auth::id(),
-            'title' => $courseData['title'],
-            'short_description' => $courseData['short_description'],
-            'full_description' => $courseData['full_description'],
-            'category_id' => $courseData['category_id'],
-            'difficulty' => $courseData['difficulty'],
-            'pricing' => $courseData['pricing'],
-            'price' => $courseData['price'],
-            'status' => 'draft',
-            'thumbnail' => $this->handleThumbnailUpload($request),
-        ]);
-
-        foreach ($modules as $index => $moduleData) {
-            $module = $course->modules()->create([
-                'title' => $moduleData['title'],
-                'description' => $moduleData['description'] ?? '',
-                'order' => $index + 1,
-            ]);
-
-            foreach ($moduleData['topics'] as $topicIndex => $topicData) {
-                $module->topics()->create([
-                    'title' => $topicData['title'],
-                    'content' => $topicData['content'] ?? '',
-                    'xp_points' => 10,
-                    'order' => $topicIndex + 1,
-                ]);
-            }
-        }
-
-        foreach ($projects as $index => $projectData) {
-            $course->projects()->create([
-                'title' => $projectData['title'],
-                'description' => $projectData['description'] ?? '',
-                'difficulty' => $projectData['difficulty'],
-                'estimated_hours' => $projectData['estimated_hours'],
-                'xp_points' => 50,
-                'order' => $index + 1,
-            ]);
-        }
-
-        return $course;
-    }
 }

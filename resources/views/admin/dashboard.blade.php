@@ -101,7 +101,6 @@
                                         <a class="btn fw-bold fs-7 text-secondary text-truncate w-100 p-0" href="#">
                                             {{ $user->name }}
                                         </a>
-                                        <div class="fs-8">{{ $user->created_at->diffForHumans() }}</div>
                                     </div>
                                 @endforeach
                             </div>

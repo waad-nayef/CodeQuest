@@ -35,11 +35,9 @@
                                     <th>#</th>
                                     <th>Course</th>
                                     <th>Instructor</th>
-                                    <th>Visibility</th>
                                     <th>Enrollments</th>
                                     <th>Modules</th>
                                     <th>Projects</th>
-                                    <th>Completions</th>
                                     <th>Created At</th>
                                     <th>Actions</th>
                                 </tr>
@@ -50,11 +48,9 @@
                                         <td>{{ $index + 1 }}.</td>
                                         <td>{{ $course->title }}</td>
                                         <td>{{ $course->instructor->name ?? '—' }}</td>
-                                        <td>{{ $course->is_public ? 'Public' : 'Private' }}</td>
                                         <td>{{ $course->enrollments_count }}</td>
                                         <td>{{ $course->modules_count }}</td>
                                         <td>{{ $course->projects_count }}</td>
-                                        <td>{{ $course->completion_rate }}%</td>
                                         <td>{{ $course->created_at->format('jS M Y') }}</td>
                                         <td>
                                             <a class="badge rounded-pill text-bg-danger"

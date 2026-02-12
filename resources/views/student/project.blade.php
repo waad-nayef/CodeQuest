@@ -49,69 +49,6 @@
                 </section>
             @endif
 
-            @if ($resources->count())
-                <section class="mb-5">
-                    <h3>Resources</h3>
-
-                    @foreach ($resources as $resource)
-                        <div class="resource-card mb-2">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div>
-                                    <strong>{{ $resource->title }}</strong>
-                                    <div class="text-muted small">
-                                        {{ strtoupper($resource->type) }}
-                                    </div>
-                                </div>
-
-                                @if ($resource->type === 'file')
-                                    <a href="{{ asset($resource->file_path) }}" class="btn btn-outline-secondary btn-sm"
-                                        download>
-                                        Download
-                                    </a>
-                                @else
-                                    <a href="{{ $resource->file_path }}" class="btn btn-outline-secondary btn-sm"
-                                        target="_blank">
-                                        Open
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
-                    @endforeach
-                </section>
-            @endif
-
-            <section class="mb-5">
-                <h3>Submit Your Project</h3>
-
-                @if ($userSubmission)
-                    <div class="alert alert-info">
-                        <strong>Status:</strong> {{ ucfirst($userSubmission->status) }} <br>
-                        <strong>GitHub:</strong>
-                        <a href="{{ $userSubmission->github_url }}" target="_blank">
-                            {{ $userSubmission->github_url }}
-                        </a>
-                    </div>
-                @else
-                    <form method="POST" action="{{ route('student.project.submit', $project->id) }}">
-                        @csrf
-
-                        <div class="mb-3">
-                            <label class="form-label">GitHub Repository URL</label>
-                            <input type="url" name="github_url" class="form-control" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label">Notes (optional)</label>
-                            <textarea name="notes" class="form-control" rows="3"></textarea>
-                        </div>
-
-                        <button class="btn btn-primary">
-                            Submit Project
-                        </button>
-                    </form>
-                @endif
-            </section>
-
             <footer class="d-flex justify-content-between mt-5 pt-4 border-top">
                 <a class="btn btn-outline-secondary" href="{{ url()->previous() }}">
                     Previous

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Models\CartItem;
-use App\Models\CartItems;
 use App\Models\CompletedProject;
 use App\Models\CompletedTopic;
 use App\Models\Course;
@@ -28,8 +27,8 @@ class StudentController extends Controller
             ->get();
 
         $user = Auth::user();
-        $enrollments = $user->enrollments()->with('course')->latest('created_at')->take(3)->get();
-        $lastEnrollment = $user->enrollments()->with('course')->latest('created_at')->first();
+        $enrollments = Enrollment::where('user_id', $user->id)->with('course')->latest('created_at')->take(3)->get();
+        $lastEnrollment = Enrollment::where('user_id', $user->id)->with('course')->latest('created_at')->first();
 
         return view('student.home', compact('user', 'enrollments', 'topCourses', 'lastEnrollment'));
     }
@@ -38,7 +37,7 @@ class StudentController extends Controller
     {
         $user = Auth::user();
 
-        $enrollment = $user->enrollments()
+        $enrollment = Enrollment::where('user_id', $user->id)
             ->where('course_id', $courseId)
             ->firstOrFail();
 
@@ -312,5 +311,15 @@ class StudentController extends Controller
         }
 
         return back()->with('success', 'Project submitted successfully!');
+    }
+    public function remove(CartItem $cartItem)
+    {
+        if ($cartItem->user_id !== auth()->id()) {
+            abort(403);
+        }
+
+        $cartItem->delete();
+
+        return back()->with('success', 'Course removed from cart');
     }
 }

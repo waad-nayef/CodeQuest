@@ -35,7 +35,6 @@
 
         Instructor::create([
             'user_id' => $user->id,
-            'bio' => null,
         ]);
 
         Auth::login($user);

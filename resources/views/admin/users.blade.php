@@ -66,13 +66,6 @@
                                     <td>{{ ucfirst($user->role) }}</td>
                                     <td>{{ $user->created_at->format('jS M Y') }}</td>
                                     <td>
-                                        @if ($user->role !== 'admin')
-                                            <a class="badge rounded-pill text-bg-danger"
-                                                onclick="confirmDelete('{{ $user->name }}')">
-                                                Delete
-                                            </a>
-                                        @endif
-
                                         @if ($user->role === 'student')
                                             <a class="badge rounded-pill text-bg-info"
                                                 href="{{ route('admin.student', $user->id) }}">

@@ -69,7 +69,7 @@
                                                     class="bi bi-list-ol"></i></button>
                                         </div>
                                         <div class="editor-content" contenteditable="true" id="topicContent">
-                                            {!! $topic->content ?? '<p>Start writing your topic content here...</p>' !!}
+                                            {!! $topic->content ?? '' !!}
                                         </div>
                                     </div>
                                 </div>

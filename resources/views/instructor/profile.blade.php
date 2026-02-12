@@ -52,7 +52,7 @@
                                             Member since {{ $user->created_at->format('M Y') }}
                                         </span>
                                         <span class="credential">
-                                            Instructor Account
+                                            {{$user->headline}}
                                         </span>
                                     </div>
                                 </div>

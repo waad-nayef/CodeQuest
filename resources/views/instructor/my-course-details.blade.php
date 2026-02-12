@@ -75,13 +75,6 @@
                                         Leaderboard
                                     </button>
                                 </li>
-                                <li class="nav-item">
-                                    <button class="nav-link" id="course-detailssubmissions-tab" data-bs-toggle="tab"
-                                        data-bs-target="#course-detailssubmissions" type="button" role="tab">
-                                        <i class="bi bi-folder-check"></i>
-                                        Project Submissions
-                                    </button>
-                                </li>
                             </ul>
 
                             <div class="tab-content" id="course-detailsCourseTabContent">
@@ -190,61 +183,6 @@
                                         @endforelse
                                     </div>
                                 </div>
-
-                                <div class="tab-pane fade" id="course-detailssubmissions" role="tabpanel">
-                                    <div class="overview-section">
-                                        <h3>Project Submissions</h3>
-                                        <p class="mb-4">Review and approve student project submissions.</p>
-                                    </div>
-
-                                    <div class="leaderboard-list">
-                                        @forelse($submissions as $submission)
-                                            <div class="leaderboard-item">
-                                                <div class="leaderboard-rank {{ $submission->status == 'approved' ? 'text-success' : 'text-secondary' }}"
-                                                    id="status-icon-{{ $submission->id }}">
-                                                    <i
-                                                        class="bi {{ $submission->status == 'approved' ? 'bi-check-circle-fill' : 'bi-circle' }}"></i>
-                                                </div>
-
-                                                @if ($submission->user->profile_picture)
-                                                    <img src="{{ asset('general/img/person/students/' . $user->profile_picture) }}"
-                                                        alt="Student" class="leaderboard-avatar">
-                                                @else
-                                                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-secondary text-white leaderboard-avatar"
-                                                        style="font-weight: 600; font-size: 1.2rem; width: 50px; height: 50px;">
-                                                        {{ substr($submission->user->name, 0, 2) }}
-                                                    </div>
-                                                @endif
-
-                                                <div class="leaderboard-info">
-                                                    <div class="leaderboard-name">{{ $submission->user->name }}</div>
-                                                    <div class="leaderboard-progress">Project:
-                                                        {{ $submission->project_title }}</div>
-                                                </div>
-
-                                                <div class="d-flex gap-2">
-                                                    @if ($submission->status != 'approved')
-                                                        <button class="btn btn-primary btn-sm"
-                                                            onclick="showSubmissionDetails('{{ $submission->github_url }}', '{{ $submission->id }}')">
-                                                            Review
-                                                        </button>
-                                                    @else
-                                                        <button class="btn btn-outline-secondary btn-sm"
-                                                            onclick="window.open('{{ $submission->github_url }}', '_blank')">
-                                                            View
-                                                        </button>
-                                                    @endif
-                                                </div>
-                                            </div>
-                                        @empty
-                                            <div class="text-center py-5">
-                                                <i class="bi bi-folder2-open text-muted" style="font-size: 3rem;"></i>
-                                                <p class="text-muted mt-3">No project submissions yet.</p>
-                                            </div>
-                                        @endforelse
-                                    </div>
-                                </div>
-
                             </div>
                         </div>
                     </div>
