@@ -2793,11 +2793,11 @@ s .btn.btn-primary:hover {
 
 .courses-2 .courses-grid .course-card {
   background-color: var(--surface-color);
-  border-radius: 15px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
-  margin-bottom: 30px;
+  margin-bottom: 24px;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -2815,7 +2815,7 @@ s .btn.btn-primary:hover {
 
 .courses-2 .courses-grid .course-image img {
   width: 100%;
-  height: 200px;
+  height: 140px;
   object-fit: cover;
   transition: transform 0.3s ease;
 }
@@ -2851,18 +2851,18 @@ s .btn.btn-primary:hover {
 
 .courses-2 .courses-grid .course-image .course-price {
   position: absolute;
-  top: 15px;
-  right: 15px;
+  top: 10px;
+  right: 10px;
   background-color: #28a745;
   color: var(--contrast-color);
-  padding: 8px 15px;
-  border-radius: 20px;
-  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 14px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .courses-2 .courses-grid .course-content {
-  padding: 25px;
+  padding: 16px;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
@@ -2870,8 +2870,8 @@ s .btn.btn-primary:hover {
 
 .courses-2 .courses-grid .course-content .course-meta {
   display: flex;
-  gap: 10px;
-  margin-bottom: 15px;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
 .courses-2 .courses-grid .course-content .course-meta span {
@@ -2893,23 +2893,23 @@ s .btn.btn-primary:hover {
 }
 
 .courses-2 .courses-grid .course-content h3 {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
-  margin-bottom: 15px;
+  margin-bottom: 8px;
   color: var(--heading-color);
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .courses-2 .courses-grid .course-content p {
   color: color-mix(in srgb, var(--default-color), transparent 20%);
-  font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 12px;
   flex-grow: 1;
 }
 
 .courses-2 .courses-grid .course-content .course-stats {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .courses-2 .courses-grid .course-content .course-stats .stat {
@@ -2946,40 +2946,75 @@ s .btn.btn-primary:hover {
 .courses-2 .courses-grid .course-content .instructor-info {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .courses-2 .courses-grid .course-content .instructor-info .instructor-avatar {
-  width: 35px;
-  height: 35px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   object-fit: cover;
 }
 
 .courses-2 .courses-grid .course-content .instructor-info .instructor-name {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--heading-color);
+}
+
+.courses-2 .courses-grid .course-content .course-card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.courses-2 .courses-grid .course-content .course-card-actions .course-card-cart-form {
+  margin: 0;
+  flex: 1 1 0;
+}
+
+.courses-2 .courses-grid .course-content .course-card-actions > a.btn-course {
+  flex: 1 1 0;
+  width: 100%;
+}
+
+.courses-2 .courses-grid .course-content .course-card-actions .course-card-cart-form .btn-course {
+  width: 100%;
 }
 
 .courses-2 .courses-grid .course-content .btn-course {
   display: inline-block;
   background-color: var(--accent-color);
   color: var(--contrast-color);
-  padding: 12px 25px;
-  border-radius: 8px;
+  padding: 8px 18px;
+  border-radius: 6px;
   text-decoration: none;
   font-weight: 600;
+  font-size: 13px;
   text-align: center;
   transition: all 0.3s ease;
-  margin-top: auto;
+  border: none;
+  cursor: pointer;
 }
 
 .courses-2 .courses-grid .course-content .btn-course:hover {
   background-color: color-mix(in srgb, var(--accent-color), black 15%);
   color: var(--contrast-color);
   transform: translateY(-2px);
+}
+
+.courses-2 .courses-grid .course-content .btn-course-cart {
+  background-color: transparent;
+  color: var(--accent-color);
+  border: 2px solid var(--accent-color);
+}
+
+.courses-2 .courses-grid .course-content .btn-course-cart:hover {
+  background-color: var(--accent-color);
+  color: var(--contrast-color);
 }
 
 .courses-2 .pagination-wrapper {

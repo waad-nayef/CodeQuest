@@ -12,11 +12,15 @@ use App\Models\Project;
 use App\Models\ProjectSubmission;
 use App\Models\Topic;
 use App\Models\User;
+use App\Services\Cart\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class StudentController extends Controller
 {
+    public function __construct(
+        private readonly CartService $cart,
+    ) {}
 
     public function home()
     {
@@ -247,10 +251,7 @@ class StudentController extends Controller
             'course_id' => 'required|exists:courses,id',
         ]);
 
-        CartItem::firstOrCreate([
-            'user_id'   => Auth::id(),
-            'course_id' => $request->course_id,
-        ]);
+        $this->cart->addCourse(Auth::id(), (int) $request->course_id);
 
         return back()->with('success', 'Course added to cart!');
     }
@@ -314,11 +315,7 @@ class StudentController extends Controller
     }
     public function remove(CartItem $cartItem)
     {
-        if ($cartItem->user_id !== auth()->id()) {
-            abort(403);
-        }
-
-        $cartItem->delete();
+        $this->cart->removeCartItem(Auth::id(), $cartItem);
 
         return back()->with('success', 'Course removed from cart');
     }

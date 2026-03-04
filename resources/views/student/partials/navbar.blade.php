@@ -7,10 +7,10 @@
 
         <nav id="navmenu" class="navmenu">
             <ul>
-                <li><a href="{{ route('student.home') }}" class="active">Home</a></li>
-                <li><a href="{{ route('student.my-courses') }}">My Courses</a></li>
-                <li><a href="{{ route('courses') }}">Browse Courses</a></li>
-                <li><a href="{{ route('about') }}">About</a></li>
+                <li><a href="{{ route('student.home') }}" class="{{ request()->routeIs('student.home') ? 'active' : '' }}">Home</a></li>
+                <li><a href="{{ route('student.my-courses') }}" class="{{ request()->routeIs('student.my-courses') ? 'active' : '' }}">My Courses</a></li>
+                <li><a href="{{ route('courses') }}" class="{{ request()->routeIs('courses') ? 'active' : '' }}">Browse Courses</a></li>
+                <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a></li>
             </ul>
             <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
         </nav>

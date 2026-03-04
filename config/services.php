@@ -35,9 +35,10 @@ return [
         ],
     ],
     'paypal' => [
-        'client_id' => env('PAYPAL_SANDBOX_CLIENT_ID'),
-        'secret' => env('PAYPAL_SANDBOX_SECRET'),
-        'base_url' => 'https://api-m.sandbox.paypal.com',
+        // Prefer generic env names, but keep backwards-compatibility
+        'client_id' => env('PAYPAL_CLIENT_ID', env('PAYPAL_SANDBOX_CLIENT_ID')),
+        'secret' => env('PAYPAL_SECRET', env('PAYPAL_SANDBOX_SECRET')),
+        'base_url' => env('PAYPAL_BASE_URL', 'https://api-m.sandbox.paypal.com'),
     ],
 
 ];

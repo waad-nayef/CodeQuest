@@ -13,6 +13,8 @@ class Order extends Model
         'user_id',
         'total_amount',
         'status',
+        'paypal_order_id',
+        'paypal_capture_id',
     ];
 
     protected $casts = [

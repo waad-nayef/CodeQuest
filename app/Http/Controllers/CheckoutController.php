@@ -2,118 +2,82 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\CartItem;
-use App\Models\Enrollment;
 use App\Models\Order;
+use App\Services\Checkout\CheckoutService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
 {
+    public function __construct(
+        private readonly CheckoutService $checkout,
+    ) {}
+
     public function index()
     {
-        $cartItems = CartItem::with('course')
-            ->where('user_id', Auth::id())
-            ->get();
+        $userId = Auth::id();
+        $totals = $this->checkout->getCartTotals($userId);
 
-        $subtotal = $cartItems->sum(fn($item) => $item->course->price ?? 0);
-        $tax = 0;
-        $total = $subtotal + $tax;
-
-        return view('student.checkout', compact(
-            'cartItems',
-            'subtotal',
-            'tax',
-            'total'
-        ));
+        return view('student.checkout', $totals);
     }
 
     public function paypal()
     {
-        $cartItems = CartItem::with('course')
-            ->where('user_id', Auth::id())
-            ->get();
+        $userId = Auth::id();
 
-        if ($cartItems->isEmpty()) {
+        try {
+            $result = $this->checkout->startPaypalCheckout(
+                userId: $userId,
+                returnRouteName: 'checkout.success',
+                cancelRouteName: 'student.checkout.cancel',
+            );
+        } catch (\DomainException $e) {
             return redirect()
                 ->route('student.checkout')
-                ->with('error', 'Your cart is empty');
+                ->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            Log::error('PayPal order creation failed', [
+                'user_id' => $userId,
+                'message' => $e->getMessage(),
+            ]);
+
+            return redirect()
+                ->route('student.checkout')
+                ->with('error', 'Unable to start PayPal payment. Please try again.');
         }
 
-        $total = $cartItems->sum(fn($item) => $item->course->price ?? 0);
-
-        $order = Order::create([
-            'user_id' => Auth::id(),
-            'total_amount' => $total,
-            'status' => 'pending',
-        ]);
-        $token = Http::asForm()
-            ->withBasicAuth(
-                config('services.paypal.client_id'),
-                config('services.paypal.secret')
-            )
-            ->post(config('services.paypal.base_url') . '/v1/oauth2/token', [
-                'grant_type' => 'client_credentials',
-            ])
-            ->json()['access_token'];
-
-        $response = Http::withToken($token)
-            ->post(config('services.paypal.base_url') . '/v2/checkout/orders', [
-                'intent' => 'CAPTURE',
-                'purchase_units' => [[
-                    'amount' => [
-                        'currency_code' => 'USD',
-                        'value' => number_format($total, 2, '.', ''),
-                    ],
-                ]],
-                'application_context' => [
-                    'return_url' => route('checkout.success', $order->id),
-                    'cancel_url' => route('checkout'),
-                ],
-            ])
-            ->json();
-
-        $order->update([
-            'paypal_order_id' => $response['id'],
-        ]);
-
-        foreach ($response['links'] as $link) {
-            if ($link['rel'] === 'approve') {
-                return redirect($link['href']);
-            }
-        }
-
-        return redirect()
-            ->route('student.checkout')
-            ->with('error', 'Unable to start PayPal payment');
+        return redirect($result['approve_url']);
     }
 
-    public function success(Order $order)
+    public function success(Request $request, Order $order)
     {
-        if ($order->status === 'paid') {
-            return redirect()->route('student.my-courses');
-        }
+        $userId = Auth::id();
 
-        $cartItems = CartItem::where('user_id', Auth::id())->get();
-
-        foreach ($cartItems as $item) {
-            Enrollment::firstOrCreate([
-                'user_id' => Auth::id(),
-                'course_id' => $item->course_id,
+        try {
+            $this->checkout->completePaypalOrder($request, $order, $userId);
+        } catch (\Throwable $e) {
+            Log::error('PayPal capture failed', [
+                'order_id' => $order->id,
+                'user_id' => $userId,
+                'paypal_order_id' => $order->paypal_order_id,
+                'message' => $e->getMessage(),
             ]);
+
+            return redirect()
+                ->route('student.checkout')
+                ->with('error', 'Payment capture failed. Please try again.');
         }
-
-        CartItem::where('user_id', Auth::id())->delete();
-
-        $order->update(['status' => 'paid']);
 
         return redirect()
             ->route('student.my-courses')
             ->with('payment_success', true);
     }
 
-    public function cancel()
+    public function cancel(Order $order)
     {
+        $this->checkout->cancelOrder($order, Auth::id());
+
         return redirect()
             ->route('student.checkout')
             ->with('payment_cancelled', true);

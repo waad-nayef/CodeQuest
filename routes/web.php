@@ -72,6 +72,9 @@ Route::prefix('student')->middleware('auth')->group(function () {
     Route::post('/checkout/paypal', [CheckoutController::class, 'paypal'])
         ->name('student.checkout.paypal');
 
+    Route::get('/checkout/cancel/{order}', [CheckoutController::class, 'cancel'])
+        ->name('student.checkout.cancel');
+
     Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])
         ->name('checkout.success');
 

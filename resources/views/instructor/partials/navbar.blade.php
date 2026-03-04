@@ -8,10 +8,10 @@
            <nav id="navmenu" class="navmenu">
                <ul>
                    <li>
-                       <a href="{{ route('instructor.home') }}" class="active">Home</a>
+                       <a href="{{ route('instructor.home') }}" class="{{ request()->routeIs('instructor.home') ? 'active' : '' }}">Home</a>
                    </li>
                    <li>
-                       <a href="{{ route('instructor.edit-course') }}">Generate Course</a>
+                       <a href="{{ route('instructor.edit-course') }}" class="{{ request()->routeIs('instructor.edit-course') ? 'active' : '' }}">Generate Course</a>
                    </li>
                </ul>
                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>

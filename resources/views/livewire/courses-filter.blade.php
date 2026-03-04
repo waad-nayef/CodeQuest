@@ -100,7 +100,7 @@
                         <div class="courses-grid">
                             <div class="row">
                                 @foreach ($courses as $course)
-                                    <div class="col-lg-6 col-md-6 mb-4">
+                                    <div class="col-lg-4 col-md-6 mb-4">
                                         <div class="course-card">
                                             <div class="course-image">
                                                 <img src="{{ asset('general/img/education/' . $course->thumbnail) }}"
@@ -131,9 +131,16 @@
                                                     @endif
                                                 </div>
 
-                                                <a href="{{ route('course-details', $course) }}"
-                                                    class="btn-course">View
-                                                    Details</a>
+                                                <div class="course-card-actions d-flex flex-wrap gap-2">
+                                                    @auth
+                                                        <form method="POST" action="{{ route('cart.add') }}" class="course-card-cart-form">
+                                                            @csrf
+                                                            <input type="hidden" name="course_id" value="{{ $course->id }}">
+                                                            <button type="submit" class="btn-course btn-course-cart">Add to Cart</button>
+                                                        </form>
+                                                    @endauth
+                                                    <a href="{{ route('course-details', $course) }}" class="btn-course">View Details</a>
+                                                </div>
 
                                             </div>
                                         </div>

@@ -8,9 +8,9 @@
 
           <nav id="navmenu" class="navmenu">
               <ul>
-                  <li><a href="{{ route('courses-visitor') }}">Browse Courses</a></li>
-                  <li><a href="{{ route('about') }}">About</a></li>
-                  <li><a href="{{ route('login') }}">Login</a></li>
+                  <li><a href="{{ route('courses-visitor') }}" class="{{ request()->routeIs('courses-visitor') ? 'active' : '' }}">Browse Courses</a></li>
+                  <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a></li>
+                  <li><a href="{{ route('login') }}" class="{{ request()->routeIs('login') ? 'active' : '' }}">Login</a></li>
               </ul>
               <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
           </nav>
